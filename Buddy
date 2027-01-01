@@ -1,1 +1,461 @@
 # Buddy-
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVDOOTH AI - मराठी</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+h1 { color: #45d6ff; }
+#status { margin: 25px 0; color: #b8d9e8; }
+button {
+  padding: 16px 25px;
+  margin: 8px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 17px;
+  background: #168bd0;
+  color: white;
+  cursor: pointer;
+}
+button:hover {
+  background: #1376b1;
+}
+#answer {
+  margin-top: 25px;
+  padding: 18px;
+  background: #1c2b40;
+  border-radius: 12px;
+  min-height: 50px;
+}
+</style>
+</head>
+<body>
+
+<h1>AVDOOTH AI</h1>
+<p>मराठी व्हॉइस असिस्टंट (Hey Buddy)</p>
+
+<div id="status">सुरू करण्यासाठी बटण दाबा</div>
+<button onclick="startListening()">🎤 ऐकायला सुरुवात करा</button>
+<button onclick="stopListening()">⏹ थांबवा</button>
+
+<div id="answer">मी तयार आहे, "हे बडी" किंवा "नमस्कार" म्हणा!</div>
+
+<script>
+let recognition;
+let active = false;
+let isStopped = true;
+
+function speak(message) {
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(message);
+  voice.lang = "mr-IN"; // मराठी आवाज
+  voice.rate = 1;
+  speechSynthesis.speak(voice);
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("answer").innerText =
+      "तुमच्या ब्राउझरमध्ये व्हॉइस रेकग्निशन चालत नाही. कृपया Chrome वापरा.";
+    return;
+  }
+
+  isStopped = false;
+  recognition = new SpeechRecognition();
+  recognition.lang = "mr-IN"; // मराठी ऐकण्यासाठी
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onresult = function(event) {
+    let text = event.results[event.results.length - 1][0].transcript
+      .toLowerCase().trim();
+
+    document.getElementById("answer").innerText = "तुम्ही म्हणालात: " + text;
+
+    // वेक वर्ड (Wake Word): "हे बडी" किंवा "hey buddy"
+    if (text.includes("हे बडी") || text.includes("hey buddy")) {
+      active = true;
+      document.getElementById("status").innerText = "AVDOOTH AI सक्रिय आहे";
+      
+      text = text.replace("हे बडी", "").replace("hey buddy", "").trim();
+      if (!text) {
+        speak("हो, मी ऐकत आहे. बोला काय मदत करू?");
+        return;
+      }
+    }
+
+    if (active && text) {
+      runCommand(text);
+    }
+  };
+
+  recognition.onerror = function(event) {
+    if (event.error !== "no-speech") {
+      document.getElementById("status").innerText =
+        "त्रुटी (" + event.error + "). पुन्हा 'ऐकायला सुरुवात करा' दाबा.";
+    }
+  };
+
+  recognition.onend = function() {
+    if (!isStopped && !document.hidden) {
+      try { recognition.start(); } catch (e) {}
+    }
+  };
+
+  try {
+    recognition.start();
+    document.getElementById("status").innerText = "ऐकत आहे...";
+  } catch (e) {}
+}
+
+function stopListening() {
+  isStopped = true;
+  active = false;
+  if (recognition) recognition.stop();
+  document.getElementById("status").innerText = "थांबवले आहे";
+}
+
+function runCommand(command) {
+  if (command.includes("नमस्कार") || command.includes("हॅलो") || command.includes("hello") || command.includes("hi")) {
+    speak("नमस्कार! मी तुमची काय मदत करू शकतो?");
+  }
+  else if (command.includes("वेळ") || command.includes("टाईम") || command.includes("time")) {
+    const time = new Date().toLocaleTimeString("mr-IN", { hour: '2-digit', minute: '2-digit' });
+    speak("आता वेळ झाली आहे " + time);
+  }
+  else if (command.includes("तारीख") || command.includes("date")) {
+    const date = new Date().toLocaleDateString("mr-IN", { day: 'numeric', month: 'long', year: 'numeric' });
+    speak("आजची तारीख आहे " + date);
+  }
+  else if (command.includes("यूट्यूब") || command.includes("youtube")) {
+    speak("यूट्यूब उघडत आहे");
+    window.open("https://youtube.com", "_blank");
+  }
+  else if (command.includes("गुगल") || command.includes("google")) {
+    speak("गुगल उघडत आहे");
+    window.open("https://google.com", "_blank");
+  }
+  else if (command.includes("बंद") || command.includes("थांब") || command.includes("stop")) {
+    speak("ठीक आहे, मी थांबतो.");
+    stopListening();
+  }
+  else {
+    speak("माफ करा, मला ही कमांड अजून समजली नाही.");
+  }
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVDOOTH AI - मराठी</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+h1 { color: #45d6ff; }
+#status { margin: 25px 0; color: #b8d9e8; }
+button {
+  padding: 16px 25px;
+  margin: 8px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 17px;
+  background: #168bd0;
+  color: white;
+  cursor: pointer;
+}
+button:hover {
+  background: #1376b1;
+}
+#answer {
+  margin-top: 25px;
+  padding: 18px;
+  background: #1c2b40;
+  border-radius: 12px;
+  min-height: 50px;
+}
+</style>
+</head>
+<body>
+
+<h1>AVDOOTH AI</h1>
+<p>मराठी व्हॉइस असिस्टंट (Hey Buddy)</p>
+
+<div id="status">सुरू करण्यासाठी बटण दाबा</div>
+<button onclick="startListening()">🎤 ऐकायला सुरुवात करा</button>
+<button onclick="stopListening()">⏹ थांबवा</button>
+
+<div id="answer">मी तयार आहे, "हे बडी" किंवा "नमस्कार" म्हणा!</div>
+
+<script>
+let recognition;
+let active = false;
+let isStopped = true;
+
+function speak(message) {
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(message);
+  voice.lang = "mr-IN"; // मराठी आवाज
+  voice.rate = 1;
+  speechSynthesis.speak(voice);
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("answer").innerText =
+      "तुमच्या ब्राउझरमध्ये व्हॉइस रेकग्निशन चालत नाही. कृपया Chrome वापरा.";
+    return;
+  }
+
+  isStopped = false;
+  recognition = new SpeechRecognition();
+  recognition.lang = "mr-IN"; // मराठी ऐकण्यासाठी
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onresult = function(event) {
+    let text = event.results[event.results.length - 1][0].transcript
+      .toLowerCase().trim();
+
+    document.getElementById("answer").innerText = "तुम्ही म्हणालात: " + text;
+
+    // वेक वर्ड (Wake Word): "हे बडी" किंवा "hey buddy"
+    if (text.includes("हे बडी") || text.includes("hey buddy")) {
+      active = true;
+      document.getElementById("status").innerText = "AVDOOTH AI सक्रिय आहे";
+      
+      text = text.replace("हे बडी", "").replace("hey buddy", "").trim();
+      if (!text) {
+        speak("हो, मी ऐकत आहे. बोला काय मदत करू?");
+        return;
+      }
+    }
+
+    if (active && text) {
+      runCommand(text);
+    }
+  };
+
+  recognition.onerror = function(event) {
+    if (event.error !== "no-speech") {
+      document.getElementById("status").innerText =
+        "त्रुटी (" + event.error + "). पुन्हा 'ऐकायला सुरुवात करा' दाबा.";
+    }
+  };
+
+  recognition.onend = function() {
+    if (!isStopped && !document.hidden) {
+      try { recognition.start(); } catch (e) {}
+    }
+  };
+
+  try {
+    recognition.start();
+    document.getElementById("status").innerText = "ऐकत आहे...";
+  } catch (e) {}
+}
+
+function stopListening() {
+  isStopped = true;
+  active = false;
+  if (recognition) recognition.stop();
+  document.getElementById("status").innerText = "थांबवले आहे";
+}
+
+function runCommand(command) {
+  if (command.includes("नमस्कार") || command.includes("हॅलो") || command.includes("hello") || command.includes("hi")) {
+    speak("नमस्कार! मी तुमची काय मदत करू शकतो?");
+  }
+  else if (command.includes("वेळ") || command.includes("टाईम") || command.includes("time")) {
+    const time = new Date().toLocaleTimeString("mr-IN", { hour: '2-digit', minute: '2-digit' });
+    speak("आता वेळ झाली आहे " + time);
+  }
+  else if (command.includes("तारीख") || command.includes("date")) {
+    const date = new Date().toLocaleDateString("mr-IN", { day: 'numeric', month: 'long', year: 'numeric' });
+    speak("आजची तारीख आहे " + date);
+  }
+  else if (command.includes("यूट्यूब") || command.includes("youtube")) {
+    speak("यूट्यूब उघडत आहे");
+    window.open("https://youtube.com", "_blank");
+  }
+  else if (command.includes("गुगल") || command.includes("google")) {
+    speak("गुगल उघडत आहे");
+    window.open("https://google.com", "_blank");
+  }
+  else if (command.includes("बंद") || command.includes("थांब") || command.includes("stop")) {
+    speak("ठीक आहे, मी थांबतो.");
+    stopListening();
+  }
+  else {
+    speak("माफ करा, मला ही कमांड अजून समजली नाही.");
+  }
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVDOOTH AI</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+h1 { color: #45d6ff; }
+#status { margin: 25px 0; color: #b8d9e8; }
+button {
+  padding: 16px 25px;
+  margin: 8px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 17px;
+  background: #168bd0;
+  color: white;
+}
+#answer {
+  margin-top: 25px;
+  padding: 18px;
+  background: #1c2b40;
+  border-radius: 12px;
+  min-height: 50px;
+}
+</style>
+</head>
+<body>
+
+<h1>AVDOOTH AI</h1>
+<p>Hey Buddy Voice Assistant</p>
+
+<div id="status">Tap Start Listening</div>
+<button onclick="startListening()">🎤 Start Listening</button>
+<button onclick="stopListening()">⏹ Stop</button>
+
+<div id="answer">I'm ready, say Hey Buddy!</div>
+
+<script>
+let recognition;
+let active = false;
+
+function speak(message) {
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(message);
+  voice.lang = "en-IN";
+  voice.rate = 1;
+  speechSynthesis.speak(voice);
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("answer").innerText =
+      "Speech recognition is not supported. Try Chrome.";
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onresult = function(event) {
+    const text = event.results[event.results.length - 1][0].transcript
+      .toLowerCase().trim();
+
+    document.getElementById("answer").innerText = "You said: " + text;
+
+    if (text.includes("hey buddy")) {
+      active = true;
+      speak("Yes, I am listening.");
+      document.getElementById("status").innerText = "AVDOOTH AI Active";
+      return;
+    }
+
+    if (active) {
+      runCommand(text);
+    }
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").innerText =
+      "Microphone error. Tap Start Listening again.";
+  };
+
+  recognition.onend = function() {
+    if (recognition && !document.hidden) {
+      try { recognition.start(); } catch (e) {}
+    }
+  };
+
+  try {
+    recognition.start();
+    document.getElementById("status").innerText = "Listening...";
+  } catch (e) {}
+}
+
+function stopListening() {
+  active = false;
+  if (recognition) recognition.stop();
+  document.getElementById("status").innerText = "Stopped";
+}
+
+function runCommand(command) {
+  if (command.includes("hello") || command.includes("hi")) {
+    speak("Hello! How can I help you?");
+  }
+  else if (command.includes("time")) {
+    speak("The time is " + new Date().toLocaleTimeString());
+  }
+  else if (command.includes("date")) {
+    speak("Today's date is " + new Date().toDateString());
+  }
+  else if (command.includes("youtube")) {
+    speak("Opening YouTube");
+    window.open("https://www.youtube.com", "_blank");
+  }
+  else if (command.includes("stop")) {
+    speak("Okay");
+    stopListening();
+  }
+  else {
+    speak("Sorry, I don't know that command yet.");
+  }
+}
+</script>
+
+</body>
+</html>
